@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financial Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sage:     #8BAF8E;
+  --sage-m:   #A8C4AA;
+  --sage-l:   #C9DEC9;
+  --sage-ll:  #E8F2E8;
+  --sage-bg:  #F2F7F2;
+  --cream:    #F8F4EE;
+  --cream-d:  #EDE8DF;
+  --white:    #FFFFFF;
+  --ink:      #2C3A2C;
+  --ink-m:    #4A6050;
+  --muted:    #7A9080;
+  --border:   rgba(139,175,142,0.25);
+  --borm:     rgba(139,175,142,0.45);
+  --blue:     #7A9EBE;
+  --blue-l:   #DDE9F5;
+  --amber:    #C49A6A;
+  --amber-l:  #F5E8D8;
+  --red:      #C47A7A;
+  --red-l:    #F5E0E0;
+  --rad:      16px;
+  --rads:     10px;
+  --shadow:   0 1px 4px rgba(44,58,44,0.06), 0 4px 18px rgba(44,58,44,0.04);
+  --shadow-lg:0 4px 24px rgba(44,58,44,0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;}
+
+/* ── ヘッダー ── */
+.hdr{
+  background:var(--sage);
+  padding:0 22px;height:62px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:200;
+}
+.hdr-left{display:flex;align-items:center;gap:11px;}
+.hdr-flower{font-size:20px;opacity:.9;}
+.hdr-text-wrap{}
+.hdr-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;
+  color:#fff;letter-spacing:.06em;line-height:1;font-style:italic;}
+.hdr-sub{font-size:9px;color:rgba(255,255,255,.65);letter-spacing:.12em;
+  text-transform:uppercase;margin-top:2px;}
+.hdr-right{display:flex;align-items:center;gap:12px;}
+.hdr-bal-wrap{text-align:right;}
+.hdr-bal-lbl{font-size:9px;color:rgba(255,255,255,.65);letter-spacing:.08em;text-transform:uppercase;}
+.hdr-bal-val{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;
+  color:#fff;line-height:1;margin-top:1px;}
+.sync-btn{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);
+  color:rgba(255,255,255,.9);border-radius:20px;padding:5px 12px;font-size:11px;
+  font-weight:500;cursor:pointer;font-family:inherit;transition:all .2s;letter-spacing:.04em;}
+.sync-btn:hover{background:rgba(255,255,255,.3);}
+.sync-lbl{font-size:9px;color:rgba(255,255,255,.5);text-align:right;margin-top:2px;letter-spacing:.04em;}
+
+/* ── メインタブ ── */
+.main-tabs{
+  display:flex;background:var(--white);
+  border-bottom:1px solid var(--sage-ll);
+  position:sticky;top:62px;z-index:199;
+}
+.main-tab{flex:1;padding:14px 0;font-size:12px;font-weight:500;color:var(--muted);
+  background:none;border:none;border-bottom:2px solid transparent;
+  cursor:pointer;font-family:inherit;transition:all .2s;letter-spacing:.06em;}
+.main-tab.on{color:var(--sage);border-bottom-color:var(--sage);font-weight:700;}
+
+.main{max-width:480px;margin:0 auto;padding:22px 16px 88px;}
+
+/* ── サブタブ ── */
+.sub-tabs{display:flex;background:var(--sage-ll);border-radius:30px;padding:3px;margin-bottom:20px;}
+.sub-tab{flex:1;padding:9px;font-size:13px;font-weight:500;color:var(--muted);
+  background:none;border:none;border-radius:28px;cursor:pointer;
+  font-family:inherit;transition:all .2s;letter-spacing:.03em;}
+.sub-tab.on.income{background:var(--blue);color:#fff;}
+.sub-tab.on.expense{background:var(--sage);color:#fff;}
+
+/* ── カード ── */
+.card{background:var(--white);border-radius:var(--rad);border:1px solid var(--border);
+  box-shadow:var(--shadow);padding:22px;margin-bottom:14px;}
+.card-label{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.12em;
+  text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;gap:6px;}
+.card-label::before{content:'';display:inline-block;width:16px;height:1px;background:var(--sage-m);}
+
+/* ── 人物選択 ── */
+.person-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.person-btn{padding:11px;border:1px solid var(--borm);border-radius:30px;font-size:13px;
+  font-weight:500;background:var(--white);color:var(--muted);cursor:pointer;
+  font-family:inherit;transition:all .2s;}
+.person-btn:hover{border-color:var(--sage);color:var(--sage);}
+.person-btn.on{border-color:var(--blue);background:var(--blue-l);color:var(--blue);font-weight:700;}
+
+/* ── アップロード ── */
+.upload-zone{border:1.5px dashed var(--sage-m);border-radius:var(--rad);padding:30px 16px;
+  text-align:center;cursor:pointer;background:var(--sage-bg);transition:all .2s;}
+.upload-zone:hover{background:var(--sage-ll);border-color:var(--sage);}
+.upload-zone input{display:none;}
+.upload-ico{font-size:32px;margin-bottom:9px;opacity:.8;}
+.upload-txt strong{display:block;font-size:14px;font-weight:700;color:var(--ink-m);margin-bottom:3px;}
+.upload-txt{font-size:12px;color:var(--muted);line-height:1.7;}
+
+/* ── ローディング ── */
+.loading-wrap{display:none;padding:28px 0;text-align:center;}
+.loading-img-thumb{width:76px;height:76px;object-fit:cover;border-radius:10px;
+  border:1px solid var(--border);margin:0 auto 16px;display:block;}
+.dots{display:inline-flex;gap:7px;margin-bottom:11px;}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sage);
+  animation:bop 1.1s ease-in-out infinite;}
+.dot:nth-child(2){animation-delay:.15s;background:var(--sage-m);}
+.dot:nth-child(3){animation-delay:.3s;background:var(--sage-l);}
+@keyframes bop{0%,80%,100%{transform:scale(.5);opacity:.3}40%{transform:scale(1);opacity:1}}
+.loading-txt{font-size:13px;font-weight:500;color:var(--sage);}
+.loading-sub{font-size:11px;color:var(--muted);margin-top:4px;}
+
+/* ── 確認フォーム ── */
+.confirm-wrap{display:none;}
+.receipt-preview-row{display:flex;align-items:center;gap:13px;
+  background:var(--sage-bg);border-radius:var(--rads);
+  padding:11px 14px;margin-bottom:16px;border:1px solid var(--border);}
+.receipt-thumb{width:50px;height:50px;object-fit:cover;border-radius:8px;
+  border:1px solid var(--border);cursor:pointer;flex-shrink:0;}
+.receipt-preview-lbl{font-size:11px;color:var(--muted);margin-bottom:2px;}
+.receipt-preview-tap{font-size:11px;color:var(--sage);font-weight:700;}
+.ai-confirm-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.ai-badge{display:inline-flex;align-items:center;gap:5px;background:var(--sage-ll);
+  color:var(--ink-m);font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;
+  border:1px solid var(--sage-l);}
+.ai-badge-warn{display:inline-flex;align-items:center;gap:5px;background:var(--amber-l);
+  color:var(--amber);font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;}
+.edit-hint{font-size:11px;color:var(--muted);}
+.confidence-row{display:flex;align-items:center;gap:9px;margin-bottom:14px;}
+.confidence-lbl{font-size:11px;color:var(--muted);flex-shrink:0;}
+.confidence-bar-bg{flex:1;height:4px;background:var(--sage-ll);border-radius:2px;overflow:hidden;}
+.confidence-bar-fill{height:100%;border-radius:2px;transition:width .6s ease;}
+.confidence-val{font-size:11px;font-weight:700;flex-shrink:0;width:32px;text-align:right;}
+
+/* ── 確認フィールド ── */
+.confirm-fields{border:1px solid var(--border);border-radius:var(--rads);overflow:hidden;margin-bottom:16px;}
+.confirm-field{display:flex;align-items:center;border-bottom:1px solid var(--sage-bg);
+  background:var(--white);transition:background .15s;}
+.confirm-field:last-child{border-bottom:none;}
+.confirm-field:focus-within{background:var(--sage-bg);}
+.cf-label{font-size:10px;font-weight:700;color:var(--muted);width:88px;flex-shrink:0;
+  padding:12px 0 12px 14px;letter-spacing:.06em;text-transform:uppercase;}
+.cf-input{flex:1;padding:12px 12px 12px 4px;border:none;background:transparent;
+  font-size:14px;font-family:inherit;color:var(--ink);outline:none;min-width:0;}
+.cf-select{flex:1;padding:12px 12px 12px 4px;border:none;background:transparent;
+  font-size:14px;font-family:inherit;color:var(--ink);outline:none;cursor:pointer;
+  appearance:none;-webkit-appearance:none;}
+.cf-pay-wrap{flex:1;display:flex;gap:6px;padding:8px 10px 8px 4px;flex-wrap:wrap;}
+.cf-pay-pill{padding:5px 12px;border:1px solid var(--borm);border-radius:20px;font-size:12px;
+  font-weight:500;background:var(--white);color:var(--muted);cursor:pointer;
+  font-family:inherit;transition:all .15s;}
+.cf-pay-pill.on{border-color:var(--sage);background:var(--sage-ll);color:var(--ink-m);font-weight:700;}
+
+/* ── フォーム ── */
+.fg{margin-bottom:13px;}
+.fg label{display:block;font-size:10px;font-weight:700;color:var(--muted);
+  margin-bottom:6px;letter-spacing:.08em;text-transform:uppercase;}
+.fg input,.fg select{width:100%;padding:11px 14px;border:1px solid var(--border);
+  border-radius:var(--rads);font-size:14px;font-family:inherit;color:var(--ink);
+  background:var(--cream);transition:all .15s;}
+.fg input:focus,.fg select:focus{outline:none;border-color:var(--sage);
+  background:var(--white);box-shadow:0 0 0 3px rgba(139,175,142,.12);}
+
+/* ── 支払方法ピル ── */
+.pay-pills{display:flex;gap:8px;flex-wrap:wrap;}
+.pay-pill{padding:7px 15px;border:1px solid var(--borm);border-radius:20px;font-size:12px;
+  font-weight:500;background:var(--white);color:var(--muted);cursor:pointer;
+  font-family:inherit;transition:all .15s;}
+.pay-pill.on{border-color:var(--sage);background:var(--sage-ll);color:var(--ink-m);font-weight:700;}
+
+/* ── ボタン ── */
+.btn{width:100%;padding:13px;border-radius:30px;font-size:13px;font-weight:700;
+  font-family:inherit;cursor:pointer;border:none;transition:all .2s;letter-spacing:.06em;}
+.btn-sage{background:var(--sage);color:#fff;}
+.btn-sage:hover{background:var(--ink-m);transform:translateY(-1px);box-shadow:var(--shadow-lg);}
+.btn-blue{background:var(--blue);color:#fff;}
+.btn-blue:hover{background:#6A8EAE;transform:translateY(-1px);}
+.btn-ghost{background:var(--white);color:var(--muted);border:1px solid var(--border);margin-top:8px;}
+.btn-ghost:hover{border-color:var(--muted);color:var(--ink);}
+
+.sep{display:flex;align-items:center;gap:12px;margin:22px 0;}
+.sep-line{flex:1;height:1px;background:var(--border);}
+.sep-txt{font-size:11px;color:var(--muted);letter-spacing:.08em;}
+
+/* ── 履歴 ── */
+.hist-ctrl{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.month-sel{width:100%;padding:11px 14px;border:1px solid var(--border);
+  border-radius:30px;font-size:13px;font-family:inherit;color:var(--ink);
+  background:var(--white);font-weight:500;}
+.filter-tabs{display:flex;gap:0;background:var(--sage-ll);border-radius:30px;padding:3px;}
+.filter-tab{flex:1;padding:8px;font-size:12px;font-weight:500;color:var(--muted);
+  background:none;border:none;border-radius:26px;cursor:pointer;font-family:inherit;
+  transition:all .15s;letter-spacing:.03em;}
+.filter-tab.on{background:var(--white);color:var(--sage);font-weight:700;}
+
+/* ── 合計バー ── */
+.total-bar{display:grid;gap:8px;margin-bottom:14px;}
+.total-bar.c3{grid-template-columns:1fr 1fr 1fr;}
+.total-bar.c2{grid-template-columns:1fr 1fr;}
+.total-item{background:var(--white);border:1px solid var(--border);border-radius:var(--rads);
+  padding:13px 14px;text-align:center;box-shadow:var(--shadow);}
+.total-item-lbl{font-size:9px;color:var(--muted);font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;margin-bottom:4px;}
+.total-item-val{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;}
+.tiv-income{color:var(--blue);}
+.tiv-expense{color:var(--ink-m);}
+.tiv-pos{color:var(--sage);}
+.tiv-neg{color:var(--red);}
+
+/* ── リストアイテム ── */
+.exp-list{display:flex;flex-direction:column;gap:8px;}
+.exp-item{background:var(--white);border:1px solid var(--border);border-radius:var(--rad);
+  box-shadow:var(--shadow);overflow:hidden;transition:border-color .2s;}
+.exp-item:hover{border-color:var(--sage-m);}
+.exp-item.is-deposit{border-left:3px solid var(--blue);}
+.exp-item.is-expense{border-left:3px solid var(--sage);}
+.exp-main{display:flex;align-items:center;gap:12px;padding:13px 15px;cursor:pointer;}
+.exp-ico{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:17px;flex-shrink:0;}
+.exp-body{flex:1;min-width:0;}
+.exp-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.exp-meta{font-size:11px;color:var(--muted);margin-top:2px;display:flex;gap:5px;
+  align-items:center;flex-wrap:wrap;}
+.pay-tag{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:700;}
+.tag-credit{background:#F5EDD0;color:#8A6A20;}
+.tag-debit{background:var(--blue-l);color:#4A7898;}
+.tag-cash{background:var(--sage-ll);color:var(--ink-m);}
+.has-img-tag{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:700;
+  background:#F0EAF8;color:#7A5098;}
+.exp-amt{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600;
+  flex-shrink:0;white-space:nowrap;}
+.exp-amt.plus{color:var(--blue);}
+.exp-chevron{font-size:10px;color:var(--muted);flex-shrink:0;transition:transform .2s;}
+.exp-chevron.open{transform:rotate(180deg);}
+.exp-detail{display:none;border-top:1px solid var(--sage-bg);
+  padding:14px 16px;background:var(--sage-bg);}
+.exp-detail.open{display:block;}
+.detail-img{width:100%;max-height:200px;object-fit:cover;border-radius:var(--rads);
+  border:1px solid var(--border);margin-bottom:12px;cursor:pointer;}
+.edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.edit-fg{display:flex;flex-direction:column;gap:4px;}
+.edit-fg.full{grid-column:1/-1;}
+.edit-fg label{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;}
+.edit-fg input,.edit-fg select{width:100%;padding:9px 12px;border:1px solid var(--border);
+  border-radius:var(--rads);font-size:13px;font-family:inherit;color:var(--ink);
+  background:var(--white);transition:border-color .15s;}
+.edit-fg input:focus,.edit-fg select:focus{outline:none;border-color:var(--sage);}
+.edit-pay-pills{display:flex;gap:6px;flex-wrap:wrap;}
+.edit-pay-pill{padding:5px 12px;border:1px solid var(--borm);border-radius:20px;font-size:11px;
+  font-weight:500;background:var(--white);color:var(--muted);cursor:pointer;
+  font-family:inherit;transition:all .15s;}
+.edit-pay-pill.on{border-color:var(--sage);background:var(--sage-ll);color:var(--ink-m);font-weight:700;}
+.detail-btn-row{display:flex;gap:8px;margin-top:10px;}
+.detail-btn{flex:1;padding:9px;border-radius:20px;font-size:12px;font-weight:700;
+  font-family:inherit;cursor:pointer;border:none;transition:all .15s;letter-spacing:.04em;}
+.detail-btn-save{background:var(--sage);color:#fff;}
+.detail-btn-save:hover{background:var(--ink-m);}
+.detail-btn-del{background:var(--white);color:var(--red);border:1px solid rgba(196,122,122,.4);}
+.detail-btn-del:hover{background:var(--red);color:#fff;}
+.empty{text-align:center;padding:48px 20px;color:var(--muted);font-size:13px;}
+.empty-ico{font-size:36px;margin-bottom:10px;opacity:.6;}
+
+/* ── 内訳 ── */
+.bal-card{
+  background:var(--sage);
+  border-radius:var(--rad);padding:22px 24px;margin-bottom:14px;color:#fff;
+  position:relative;overflow:hidden;box-shadow:var(--shadow-lg);}
+.bal-card::before{
+  content:'';position:absolute;right:-20px;top:-20px;
+  width:120px;height:120px;border-radius:50%;
+  background:rgba(255,255,255,.08);}
+.bal-card::after{
+  content:'';position:absolute;right:30px;bottom:-10px;
+  width:70px;height:70px;border-radius:50%;
+  background:rgba(255,255,255,.05);}
+.bal-month{font-size:11px;opacity:.7;margin-bottom:8px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;}
+.bal-main{display:flex;align-items:flex-end;gap:6px;margin-bottom:18px;}
+.bal-val{font-family:'Cormorant Garamond',serif;font-size:40px;font-weight:600;line-height:1;}
+.bal-unit{font-size:13px;opacity:.65;margin-bottom:5px;}
+.bal-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.bal-item{background:rgba(255,255,255,.15);border-radius:10px;padding:11px 14px;}
+.bal-item-lbl{font-size:9px;opacity:.7;margin-bottom:4px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;}
+.bal-item-val{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;}
+.dep-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.dep-box{background:var(--white);border:1px solid var(--border);border-radius:var(--rads);padding:14px 16px;box-shadow:var(--shadow);}
+.dep-lbl{font-size:9px;color:var(--muted);font-weight:700;margin-bottom:4px;letter-spacing:.1em;text-transform:uppercase;}
+.dep-val{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--ink-m);}
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.stat-box{background:var(--white);border:1px solid var(--border);border-radius:var(--rads);padding:14px 16px;box-shadow:var(--shadow);}
+.stat-lbl{font-size:9px;color:var(--muted);font-weight:700;margin-bottom:4px;letter-spacing:.1em;text-transform:uppercase;}
+.stat-val{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;}
+.pay-brkdwn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:22px;}
+.pb-box{background:var(--white);border:1px solid var(--border);border-radius:var(--rads);padding:12px 10px;text-align:center;box-shadow:var(--shadow);}
+.pb-lbl{font-size:9px;color:var(--muted);font-weight:700;margin-bottom:4px;letter-spacing:.08em;text-transform:uppercase;}
+.pb-val{font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:600;color:var(--ink-m);}
+.sec-lbl{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.12em;
+  text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.sec-lbl::before,.sec-lbl::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ── 円グラフ ── */
+.pie-wrap{background:var(--white);border:1px solid var(--border);border-radius:var(--rad);
+  box-shadow:var(--shadow);padding:22px;}
+.pie-canvas-wrap{display:flex;justify-content:center;margin-bottom:22px;}
+.pie-legend{display:flex;flex-direction:column;gap:9px;}
+.pie-legend-item{display:flex;align-items:center;gap:10px;}
+.pie-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.pie-legend-cat{font-size:13px;flex:1;color:var(--ink);}
+.pie-legend-amt{font-family:'Cormorant Garamond',serif;font-size:15px;font-weight:600;white-space:nowrap;color:var(--ink-m);}
+.pie-legend-pct{font-size:11px;color:var(--muted);width:34px;text-align:right;font-weight:700;}
+
+/* ── 初期画面 ── */
+.init-screen{position:fixed;inset:0;background:var(--cream);display:flex;
+  flex-direction:column;align-items:center;justify-content:center;z-index:9999;
+  transition:opacity .5s;}
+.init-screen.hidden{opacity:0;pointer-events:none;}
+.init-flower{font-size:48px;margin-bottom:18px;animation:sway 3s ease-in-out infinite;}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+.init-title{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:400;
+  color:var(--ink-m);letter-spacing:.08em;font-style:italic;margin-bottom:6px;}
+.init-sub{font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+.init-dots{display:flex;gap:7px;margin-top:24px;}
+
+/* ── モーダル ── */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(44,58,44,.8);
+  z-index:9000;align-items:center;justify-content:center;padding:20px;}
+.modal-ov.open{display:flex;}
+.modal-img{max-width:100%;max-height:90vh;border-radius:var(--rad);object-fit:contain;}
+.modal-close{position:fixed;top:16px;right:16px;background:rgba(255,255,255,.2);
+  color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:50%;
+  width:40px;height:40px;font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;}
+
+/* ── トースト ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(60px);
+  background:var(--sage);color:#fff;padding:11px 24px;border-radius:30px;
+  font-size:12px;font-weight:700;letter-spacing:.04em;z-index:9999;opacity:0;
+  transition:all .3s;pointer-events:none;white-space:nowrap;box-shadow:var(--shadow-lg);}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- 初期ローディング -->
+<div class="init-screen" id="init-screen">
+  <div class="init-flower">🌿</div>
+  <div class="init-title">Financial Journey</div>
+  <div class="init-sub">reading your data</div>
+  <div class="init-dots">
+    <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+  </div>
+</div>
+
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-flower">🌿</div>
+    <div class="hdr-text-wrap">
+      <div class="hdr-title">Financial Journey</div>
+      <div class="hdr-sub">いわさき家のおさいふ</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <div>
+      <button class="sync-btn" onclick="syncNow()">sync</button>
+      <div class="sync-lbl" id="sync-lbl">—</div>
+    </div>
+    <div class="hdr-bal-wrap">
+      <div class="hdr-bal-lbl">balance</div>
+      <div class="hdr-bal-val" id="hdr-balance">¥—</div>
+    </div>
+  </div>
+</div>
+
+<div class="main-tabs">
+  <button class="main-tab on" onclick="showMainTab('record',this)">記録する</button>
+  <button class="main-tab"    onclick="showMainTab('history',this)">履歴</button>
+  <button class="main-tab"    onclick="showMainTab('summary',this)">内訳</button>
+</div>
+
+<div class="main">
+
+  <!-- 記録タブ -->
+  <div id="pane-record">
+    <div class="sub-tabs">
+      <button class="sub-tab income on" id="rec-tab-income"  onclick="showRecordTab('income')">入金</button>
+      <button class="sub-tab expense"   id="rec-tab-expense" onclick="showRecordTab('expense')">支出</button>
+    </div>
+
+    <!-- 入金 -->
+    <div id="rec-income">
+      <div class="card">
+        <div class="card-label">入金を記録する</div>
+        <div class="person-row">
+          <button class="person-btn on" id="dep-keigo" onclick="selectPerson('keigo')">けいごくん</button>
+          <button class="person-btn"    id="dep-akane" onclick="selectPerson('akane')">あかねちゃん</button>
+        </div>
+        <div class="fg"><label>金額（円）</label>
+          <input type="number" id="dep-amount" placeholder="例：50000" step="1" min="0">
+        </div>
+        <div class="fg"><label>日付</label>
+          <input type="date" id="dep-date">
+        </div>
+        <div class="fg"><label>メモ</label>
+          <select id="dep-memo-sel" onchange="onMemoSelChange()">
+            <option value="1月分">1月分</option><option value="2月分">2月分</option>
+            <option value="3月分">3月分</option><option value="4月分">4月分</option>
+            <option value="5月分">5月分</option><option value="6月分">6月分</option>
+            <option value="7月分">7月分</option><option value="8月分">8月分</option>
+            <option value="9月分">9月分</option><option value="10月分">10月分</option>
+            <option value="11月分">11月分</option><option value="12月分">12月分</option>
+            <option value="other">その他（自由入力）</option>
+          </select>
+          <input type="text" id="dep-memo-other" placeholder="内容を入力してください"
+            style="display:none;margin-top:8px;width:100%;padding:11px 14px;border:1px solid var(--border);
+            border-radius:var(--rads);font-size:14px;font-family:inherit;color:var(--ink);background:var(--cream);">
+        </div>
+        <button class="btn btn-blue" onclick="saveDeposit()">入金として記録する</button>
+      </div>
+    </div>
+
+    <!-- 支出 -->
+    <div id="rec-expense" style="display:none;">
+      <div class="card">
+        <div class="card-label">レシート・スクショから読み取る</div>
+        <div class="upload-zone" id="upload-zone" onclick="document.getElementById('fileInput').click()">
+          <input type="file" id="fileInput" accept="image/*" onchange="handleUpload(event)">
+          <div class="upload-ico">🌿</div>
+          <div class="upload-txt">
+            <strong>タップして画像を選ぶ</strong>
+            レシート・銀行スクショなど
+          </div>
+        </div>
+        <div class="loading-wrap" id="loading-wrap">
+          <img id="loading-thumb" class="loading-img-thumb" src="" alt="">
+          <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+          <div class="loading-txt">AIが読み取り中...</div>
+          <div class="loading-sub">カテゴリ・金額・日付・支払い方法を解析しています</div>
+        </div>
+        <div class="confirm-wrap" id="confirm-wrap">
+          <div class="receipt-preview-row">
+            <img id="receipt-thumb" class="receipt-thumb" src="" alt="レシート" onclick="openModalDirect()">
+            <div>
+              <div class="receipt-preview-lbl">読み取り元の画像</div>
+              <div class="receipt-preview-tap">タップで拡大表示</div>
+            </div>
+          </div>
+          <div class="ai-confirm-head">
+            <span id="ai-status-badge" class="ai-badge">AI 読み取り完了</span>
+            <span class="edit-hint">各項目を直接編集できます</span>
+          </div>
+          <div class="confidence-row">
+            <span class="confidence-lbl">読み取り精度</span>
+            <div class="confidence-bar-bg">
+              <div class="confidence-bar-fill" id="confidence-fill" style="width:0%;background:var(--sage);"></div>
+            </div>
+            <span class="confidence-val" id="confidence-val">—</span>
+          </div>
+          <div class="confirm-fields">
+            <div class="confirm-field">
+              <span class="cf-label">カテゴリ</span>
+              <select class="cf-select" id="cf-cat"></select>
+            </div>
+            <div class="confirm-field">
+              <span class="cf-label">店名・内容</span>
+              <input class="cf-input" type="text" id="cf-name" placeholder="例：スーパーで買い物">
+            </div>
+            <div class="confirm-field">
+              <span class="cf-label">金額（円）</span>
+              <input class="cf-input" type="number" id="cf-amount" placeholder="0" step="1" min="0">
+            </div>
+            <div class="confirm-field">
+              <span class="cf-label">日付</span>
+              <input class="cf-input" type="date" id="cf-date">
+            </div>
+            <div class="confirm-field">
+              <span class="cf-label">支払い方法</span>
+              <div class="cf-pay-wrap" id="cf-pay-pills"></div>
+            </div>
+          </div>
+          <button class="btn btn-sage" onclick="saveAI()">この内容で登録する</button>
+          <button class="btn btn-ghost" onclick="cancelAI()">キャンセル</button>
+        </div>
+      </div>
+
+      <div class="sep"><div class="sep-line"></div><div class="sep-txt">手動で入力する</div><div class="sep-line"></div></div>
+
+      <div class="card">
+        <div class="fg"><label>カテゴリ</label><select id="m-cat"></select></div>
+        <div class="fg"><label>店名・内容</label><input type="text" id="m-name" placeholder="例：電気代"></div>
+        <div class="fg"><label>金額（円）</label><input type="number" id="m-amount" placeholder="0" step="1" min="0"></div>
+        <div class="fg"><label>日付</label><input type="date" id="m-date"></div>
+        <div class="fg"><label>支払い方法</label><div class="pay-pills" id="m-pay-pills"></div></div>
+        <button class="btn btn-sage" style="margin-top:14px;" onclick="saveManual()">登録する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 履歴タブ -->
+  <div id="pane-history" style="display:none;">
+    <div class="hist-ctrl">
+      <select class="month-sel" id="list-month" onchange="renderList()"></select>
+      <div class="filter-tabs">
+        <button class="filter-tab on" onclick="setFilter('all',this)">すべて</button>
+        <button class="filter-tab"    onclick="setFilter('income',this)">入金</button>
+        <button class="filter-tab"    onclick="setFilter('expense',this)">支出</button>
+      </div>
+    </div>
+    <div id="total-bar-wrap"></div>
+    <div class="exp-list" id="exp-list"></div>
+  </div>
+
+  <!-- 内訳タブ -->
+  <div id="pane-summary" style="display:none;">
+    <select class="month-sel" id="chart-month" onchange="renderChart()"></select>
+    <div class="bal-card">
+      <div class="bal-month" id="bc-month"></div>
+      <div class="bal-main"><div class="bal-val" id="bc-balance">¥0</div><div class="bal-unit">残高</div></div>
+      <div class="bal-row">
+        <div class="bal-item"><div class="bal-item-lbl">入金合計</div><div class="bal-item-val" id="bc-income">¥0</div></div>
+        <div class="bal-item"><div class="bal-item-lbl">支出合計</div><div class="bal-item-val" id="bc-expense">¥0</div></div>
+      </div>
+    </div>
+    <div class="dep-row">
+      <div class="dep-box"><div class="dep-lbl">Keigo</div><div class="dep-val" id="dep-k-val">¥0</div></div>
+      <div class="dep-box"><div class="dep-lbl">Akane</div><div class="dep-val" id="dep-a-val">¥0</div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-lbl">支出件数</div><div class="stat-val" id="s-cnt">0件</div></div>
+      <div class="stat-box"><div class="stat-lbl">1件あたり</div><div class="stat-val" id="s-avg">¥0</div></div>
+    </div>
+    <div class="sec-lbl">支払い方法</div>
+    <div class="pay-brkdwn">
+      <div class="pb-box"><div class="pb-lbl">クレカ</div><div class="pb-val" id="pb-credit">¥0</div></div>
+      <div class="pb-box"><div class="pb-lbl">口座引落</div><div class="pb-val" id="pb-debit">¥0</div></div>
+      <div class="pb-box"><div class="pb-lbl">現金</div><div class="pb-val" id="pb-cash">¥0</div></div>
+    </div>
+    <div class="sec-lbl">カテゴリ別内訳</div>
+    <div class="pie-wrap" id="pie-wrap">
+      <div class="pie-canvas-wrap"><canvas id="pieChart" width="220" height="220"></canvas></div>
+      <div class="pie-legend" id="pie-legend"></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="modal-ov" id="modal-ov" onclick="closeModal()">
+  <button class="modal-close" onclick="closeModal()">✕</button>
+  <img class="modal-img" id="modal-img" src="" alt="">
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATS=[
+  {name:'食費',ico:'🛒',color:'#7DAA7D'},{name:'外食',ico:'🍜',color:'#C49A6A'},
+  {name:'光熱費',ico:'💡',color:'#C4B46A'},{name:'水道代',ico:'💧',color:'#7A9EBE'},
+  {name:'交際費',ico:'🍃',color:'#A89070'},{name:'交通費',ico:'🚃',color:'#8A7AAE'},
+  {name:'日用品',ico:'🌿',color:'#8BAF8E'},{name:'衣服',ico:'🌸',color:'#C49AAE'},
+  {name:'医療費',ico:'🌾',color:'#AEA07A'},{name:'趣味・娯楽',ico:'🎋',color:'#7A9A8A'},
+  {name:'家賃・住居',ico:'🏡',color:'#9A9AAE'},{name:'通信費',ico:'📱',color:'#6A8A8A'},
+  {name:'保険',ico:'🍂',color:'#A08A7A'},{name:'その他',ico:'🌰',color:'#A0907A'},
+];
+const PAY_METHODS=[
+  {key:'credit',label:'💳 クレカ'},{key:'debit',label:'🏦 口座引落'},{key:'cash',label:'💵 現金'},
+];
+const CAT_KEYWORDS={
+  '食費':['スーパー','マルエツ','イオン','ライフ','業務スーパー','コープ','生協','食料','食品'],
+  '外食':['レストラン','カフェ','マクドナルド','すき家','吉野家','ガスト','スタバ','ラーメン','寿司','居酒屋'],
+  '光熱費':['電力','ガス','東京電力','関西電力','東京ガス','大阪ガス'],
+  '水道代':['水道','上下水道'],
+  '交際費':['飲み会','宴会','ギフト','プレゼント','お祝い'],
+  '交通費':['電車','バス','タクシー','Suica','PASMO','ガソリン','駐車','高速','JR','新幹線'],
+  '日用品':['ドラッグ','薬局','100均','ダイソー','ホームセンター','洗剤','シャンプー'],
+  '衣服':['ユニクロ','GU','ZARA','洋服','ファッション','衣料'],
+  '医療費':['病院','クリニック','調剤','診療','歯科'],
+  '趣味・娯楽':['映画','Netflix','Amazon','Spotify','ゲーム','書籍','ジム'],
+  '家賃・住居':['家賃','管理費','修繕'],
+  '通信費':['ドコモ','au','ソフトバンク','楽天モバイル','携帯','スマホ','インターネット','光回線'],
+  '保険':['保険','共済'],
+};
+
+let records=[],selPerson='keigo',cfPay='credit',mPay='credit';
+let histFilter='all',openItemId=null,pendingImg=null,lastSyncTime=null;
+
+const STORAGE_KEY='kakeibo_shared_v1';
+
+async function loadRecords(){
+  try{const r=await window.storage.get(STORAGE_KEY,true);if(r&&r.value)return JSON.parse(r.value);}catch(e){}
+  try{const l=localStorage.getItem('kakeibo_v5');if(l)return JSON.parse(l);}catch(e){}
+  return[];
+}
+async function saveRecords(){
+  try{await window.storage.set(STORAGE_KEY,JSON.stringify(records),true);}catch(e){}
+  try{localStorage.setItem('kakeibo_v5',JSON.stringify(records));}catch(e){}
+  lastSyncTime=new Date(); updateSyncLabel();
+}
+function updateSyncLabel(){
+  if(!lastSyncTime)return;
+  const h=lastSyncTime.getHours(),m=String(lastSyncTime.getMinutes()).padStart(2,'0');
+  document.getElementById('sync-lbl').textContent=`${h}:${m} synced`;
+}
+async function syncNow(){
+  document.getElementById('sync-lbl').textContent='syncing...';
+  try{
+    const fresh=await loadRecords();
+    if(JSON.stringify(fresh.sort((a,b)=>a.id-b.id))!==JSON.stringify([...records].sort((a,b)=>a.id-b.id))){
+      records=fresh; updateHeaderBalance();
+      if(document.getElementById('pane-history').style.display!=='none'){populateMonths('list-month');renderList();}
+      if(document.getElementById('pane-summary').style.display!=='none'){populateMonths('chart-month');renderChart();}
+      toast('データを更新しました');
+    }else toast('最新の状態です');
+    lastSyncTime=new Date(); updateSyncLabel();
+  }catch(e){document.getElementById('sync-lbl').textContent='sync failed';}
+}
+
+async function init(){
+  records=await loadRecords();
+  document.getElementById('init-screen').classList.add('hidden');
+  setTimeout(()=>document.getElementById('init-screen').remove(),500);
+  buildCatOptions('cf-cat'); buildCatOptions('m-cat');
+  document.getElementById('cf-pay-pills').innerHTML=PAY_METHODS.map(p=>
+    `<button class="cf-pay-pill${p.key==='credit'?' on':''}" data-key="${p.key}"
+      onclick="selectPay('cf-pay-pills','${p.key}')">${p.label}</button>`).join('');
+  buildPayPills('m-pay-pills','credit');
+  initMemoSel();
+  document.getElementById('cf-date').value=today();
+  document.getElementById('m-date').value=today();
+  document.getElementById('dep-date').value=today();
+  updateHeaderBalance();
+  setInterval(syncNow,30000);
+  lastSyncTime=new Date(); updateSyncLabel();
+}
+
+const today=()=>new Date().toISOString().slice(0,10);
+const monthOf=d=>d?d.slice(0,7):'';
+const thisMonth=()=>{const n=new Date();return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0');};
+const catInfo=n=>CATS.find(c=>c.name===n)||CATS[CATS.length-1];
+const fmt=n=>'¥'+Math.round(n).toLocaleString();
+const pmLabel=k=>({credit:'💳 クレカ',debit:'🏦 口座引落',cash:'💵 現金'}[k]||'');
+const pmCls=k=>({credit:'tag-credit',debit:'tag-debit',cash:'tag-cash'}[k]||'');
+
+function guessCat(t){const text=(t||'').toLowerCase();for(const[c,ks]of Object.entries(CAT_KEYWORDS))if(ks.some(k=>text.includes(k.toLowerCase())))return c;return null;}
+function buildCatOptions(id){document.getElementById(id).innerHTML=CATS.map(c=>`<option value="${c.name}">${c.ico} ${c.name}</option>`).join('');}
+function buildPayPills(id,cur){document.getElementById(id).innerHTML=PAY_METHODS.map(p=>`<button class="pay-pill${p.key===cur?' on':''}" data-key="${p.key}" onclick="selectPay('${id}','${p.key}')">${p.label}</button>`).join('');}
+function selectPay(id,key){
+  if(id==='cf-pay-pills')cfPay=key;else if(id==='m-pay-pills')mPay=key;
+  document.querySelectorAll(`#${id} .pay-pill,#${id} .cf-pay-pill`).forEach(b=>b.classList.toggle('on',b.dataset.key===key));
+}
+function showMainTab(name,btn){
+  ['record','history','summary'].forEach(t=>document.getElementById('pane-'+t).style.display=t===name?'block':'none');
+  document.querySelectorAll('.main-tab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  if(name==='history'){populateMonths('list-month');renderList();}
+  if(name==='summary'){populateMonths('chart-month');renderChart();}
+}
+function showRecordTab(tab){
+  const isInc=tab==='income';
+  document.getElementById('rec-income').style.display=isInc?'block':'none';
+  document.getElementById('rec-expense').style.display=isInc?'none':'block';
+  document.getElementById('rec-tab-income').classList.toggle('on',isInc);
+  document.getElementById('rec-tab-expense').classList.toggle('on',!isInc);
+}
+function selectPerson(p){selPerson=p;document.getElementById('dep-keigo').classList.toggle('on',p==='keigo');document.getElementById('dep-akane').classList.toggle('on',p==='akane');}
+function onMemoSelChange(){const s=document.getElementById('dep-memo-sel').value,i=document.getElementById('dep-memo-other');i.style.display=s==='other'?'block':'none';if(s==='other')i.focus();}
+function initMemoSel(){document.getElementById('dep-memo-sel').selectedIndex=new Date().getMonth();}
+function populateMonths(selId){
+  const months=[...new Set(records.map(r=>monthOf(r.date)))].sort().reverse();
+  const tm=thisMonth();if(!months.includes(tm))months.unshift(tm);
+  const sel=document.getElementById(selId),cur=sel.value||tm;
+  sel.innerHTML=months.map(m=>`<option value="${m}" ${m===cur?'selected':''}>${m.replace('-','年')}月</option>`).join('');
+}
+async function saveDeposit(){
+  const amount=parseInt(document.getElementById('dep-amount').value),date=document.getElementById('dep-date').value;
+  const ms=document.getElementById('dep-memo-sel').value;
+  const memo=ms==='other'?(document.getElementById('dep-memo-other').value.trim()||'その他'):ms;
+  if(!amount||!date){toast('金額と日付を入力してください');return;}
+  records.push({id:Date.now(),type:'deposit',person:selPerson,amount,date,memo});
+  await saveRecords();
+  document.getElementById('dep-amount').value='';document.getElementById('dep-memo-other').value='';
+  document.getElementById('dep-memo-other').style.display='none';initMemoSel();updateHeaderBalance();
+  toast('入金を記録しました');
+}
+async function handleUpload(ev){
+  const file=ev.target.files[0];if(!file)return;
+  document.getElementById('confirm-wrap').style.display='none';
+  document.getElementById('upload-zone').style.display='none';
+  document.getElementById('loading-wrap').style.display='block';
+  pendingImg=null;
+  const toB64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f);});
+  const dataUrl=await toB64(file);const b64=dataUrl.split(',')[1];const mime=file.type||'image/jpeg';const t=today();
+  pendingImg=dataUrl;document.getElementById('loading-thumb').src=dataUrl;
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:mime,data:b64}},
+          {type:'text',text:`あなたは家計簿入力を支援するAIです。この画像を詳細に解析してください。
+【抽出ルール】
+1. name: 店名や支払い内容（短く・わかりやすく）
+2. amount: 支払い総額（税込み。「合計」「お支払い金額」「請求金額」を優先。数字のみ・円単位）
+3. date: 支払い日（YYYY-MM-DD形式。不明なら${t}）
+4. category: 食費/外食/光熱費/水道代/交際費/交通費/日用品/衣服/医療費/趣味・娯楽/家賃・住居/通信費/保険/その他
+5. payMethod: クレカ/口座引落/現金
+6. confidence: 読み取りの確信度（0〜100）
+JSONのみ返答。{"name":"","amount":0,"date":"","category":"","payMethod":"","confidence":0}`}
+        ]}]})});
+    const data=await resp.json();let raw=data.content[0].text.replace(/```json|```/g,'').trim();
+    const jm=raw.match(/\{[\s\S]*\}/);if(jm)raw=jm[0];const p=JSON.parse(raw);
+    let fc=p.category||'その他';if(!CATS.find(c=>c.name===fc))fc=guessCat(p.name)||'その他';
+    const pmMap={'クレカ':'credit','口座引落':'debit','現金':'cash'};
+    let fp=pmMap[p.payMethod]||'credit';
+    if(['光熱費','水道代','通信費','保険'].includes(fc)&&fp==='credit')fp='debit';
+    const cs=document.getElementById('cf-cat');for(let i=0;i<cs.options.length;i++){if(cs.options[i].value===fc){cs.selectedIndex=i;break;}}
+    document.getElementById('cf-name').value=p.name||'';
+    document.getElementById('cf-amount').value=p.amount||'';
+    document.getElementById('cf-date').value=p.date||t;
+    cfPay=fp;document.querySelectorAll('#cf-pay-pills .cf-pay-pill').forEach(b=>b.classList.toggle('on',b.dataset.key===fp));
+    const conf=Math.min(100,Math.max(0,parseInt(p.confidence)||70));
+    const fill=document.getElementById('confidence-fill');
+    fill.style.width=conf+'%';fill.style.background=conf>=80?'var(--sage)':conf>=50?'var(--amber)':'var(--red)';
+    document.getElementById('confidence-val').textContent=conf+'%';
+    document.getElementById('confidence-val').style.color=conf>=80?'var(--sage)':conf>=50?'var(--amber)':'var(--red)';
+    const badge=document.getElementById('ai-status-badge');
+    badge.className=conf>=80?'ai-badge':'ai-badge-warn';
+    badge.textContent=conf>=80?'AI 読み取り完了':'確認が必要な箇所があります';
+  }catch(e){
+    document.getElementById('cf-date').value=t;
+    document.getElementById('ai-status-badge').className='ai-badge-warn';
+    document.getElementById('ai-status-badge').textContent='読み取り失敗 — 手動で入力してください';
+    document.getElementById('confidence-fill').style.width='0%';
+    document.getElementById('confidence-val').textContent='—';
+    toast('読み取りに失敗しました。手動で入力してください。');
+  }
+  document.getElementById('loading-wrap').style.display='none';
+  document.getElementById('receipt-thumb').src=dataUrl;
+  document.getElementById('confirm-wrap').style.display='block';
+  ev.target.value='';
+}
+function cancelAI(){document.getElementById('confirm-wrap').style.display='none';document.getElementById('upload-zone').style.display='block';pendingImg=null;}
+async function saveAI(){
+  const name=document.getElementById('cf-name').value.trim(),amount=parseInt(document.getElementById('cf-amount').value),date=document.getElementById('cf-date').value,cat=document.getElementById('cf-cat').value;
+  if(!name||!amount||!date){toast('店名・金額・日付を入力してください');return;}
+  records.push({id:Date.now(),type:'expense',name,amount,cat,date,payMethod:cfPay,image:pendingImg||null});
+  await saveRecords();document.getElementById('confirm-wrap').style.display='none';document.getElementById('upload-zone').style.display='block';pendingImg=null;updateHeaderBalance();toast('登録しました');
+}
+async function saveManual(){
+  const name=document.getElementById('m-name').value.trim(),amount=parseInt(document.getElementById('m-amount').value),date=document.getElementById('m-date').value,cat=document.getElementById('m-cat').value;
+  if(!name||!amount||!date){toast('店名・金額・日付を入力してください');return;}
+  records.push({id:Date.now(),type:'expense',name,amount,cat,date,payMethod:mPay,image:null});
+  await saveRecords();document.getElementById('m-name').value='';document.getElementById('m-amount').value='';updateHeaderBalance();toast('登録しました');
+}
+function updateHeaderBalance(){
+  const inc=records.filter(r=>r.type==='deposit').reduce((s,r)=>s+r.amount,0);
+  const exp=records.filter(r=>r.type==='expense').reduce((s,r)=>s+r.amount,0);
+  const bal=inc-exp,el=document.getElementById('hdr-balance');
+  el.textContent=fmt(bal);el.style.color=bal>=0?'#fff':'#FFD0C0';
+}
+function setFilter(f,btn){histFilter=f;document.querySelectorAll('.filter-tab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');openItemId=null;renderList();}
+function renderList(){
+  const month=document.getElementById('list-month')?.value||thisMonth();
+  const all=records.filter(r=>monthOf(r.date)===month).sort((a,b)=>b.date.localeCompare(a.date));
+  const deposits=all.filter(r=>r.type==='deposit'),expenses=all.filter(r=>r.type==='expense');
+  const totalInc=deposits.reduce((s,r)=>s+r.amount,0),totalExp=expenses.reduce((s,r)=>s+r.amount,0),balance=totalInc-totalExp;
+  const bw=document.getElementById('total-bar-wrap');
+  if(histFilter==='all'){
+    bw.innerHTML=`<div class="total-bar c3">
+      <div class="total-item"><div class="total-item-lbl">入金合計</div><div class="total-item-val tiv-income">${fmt(totalInc)}</div></div>
+      <div class="total-item"><div class="total-item-lbl">支出合計</div><div class="total-item-val tiv-expense">${fmt(totalExp)}</div></div>
+      <div class="total-item"><div class="total-item-lbl">収支</div><div class="total-item-val ${balance>=0?'tiv-pos':'tiv-neg'}">${fmt(balance)}</div></div>
+    </div>`;
+  }else if(histFilter==='income'){
+    bw.innerHTML=`<div class="total-bar c2"><div class="total-item"><div class="total-item-lbl">件数</div><div class="total-item-val">${deposits.length}件</div></div><div class="total-item"><div class="total-item-lbl">入金合計</div><div class="total-item-val tiv-income">${fmt(totalInc)}</div></div></div>`;
+  }else{
+    bw.innerHTML=`<div class="total-bar c2"><div class="total-item"><div class="total-item-lbl">件数</div><div class="total-item-val">${expenses.length}件</div></div><div class="total-item"><div class="total-item-lbl">支出合計</div><div class="total-item-val tiv-expense">${fmt(totalExp)}</div></div></div>`;
+  }
+  const list=histFilter==='income'?deposits:histFilter==='expense'?expenses:all;
+  const el=document.getElementById('exp-list');
+  if(!list.length){el.innerHTML=`<div class="empty"><div class="empty-ico">🌿</div>この月の記録はありません</div>`;return;}
+  el.innerHTML=list.map(r=>{
+    const isOpen=openItemId===r.id;
+    if(r.type==='deposit'){
+      return `<div class="exp-item is-deposit" id="item-${r.id}">
+        <div class="exp-main" onclick="toggleItem(${r.id})">
+          <div class="exp-ico" style="background:var(--blue-l);">🌱</div>
+          <div class="exp-body">
+            <div class="exp-name">${r.person==='keigo'?'けいごくん':'あかねちゃん'} — ${r.memo||''}</div>
+            <div class="exp-meta">${r.date}</div>
+          </div>
+          <div class="exp-amt plus">+${fmt(r.amount)}</div>
+          <span class="exp-chevron${isOpen?' open':''}">▼</span>
+        </div>
+        <div class="exp-detail${isOpen?' open':''}">${depositEditHTML(r)}</div>
+      </div>`;
+    }else{
+      const c=catInfo(r.cat);
+      return `<div class="exp-item is-expense" id="item-${r.id}">
+        <div class="exp-main" onclick="toggleItem(${r.id})">
+          <div class="exp-ico" style="background:${c.color}18;">${c.ico}</div>
+          <div class="exp-body">
+            <div class="exp-name">${r.name}</div>
+            <div class="exp-meta">${r.date} · ${r.cat}
+              <span class="pay-tag ${pmCls(r.payMethod)}">${pmLabel(r.payMethod)}</span>
+              ${r.image?'<span class="has-img-tag">📎 画像あり</span>':''}
+            </div>
+          </div>
+          <div class="exp-amt">${fmt(r.amount)}</div>
+          <span class="exp-chevron${isOpen?' open':''}">▼</span>
+        </div>
+        <div class="exp-detail${isOpen?' open':''}">${expenseEditHTML(r)}</div>
+      </div>`;
+    }
+  }).join('');
+}
+function depositEditHTML(r){
+  const pO=['keigo','akane'].map(p=>`<option value="${p}" ${r.person===p?'selected':''}>${p==='keigo'?'けいごくん':'あかねちゃん'}</option>`).join('');
+  return `<div class="edit-grid">
+    <div class="edit-fg"><label>入金者</label><select id="edit-person-${r.id}">${pO}</select></div>
+    <div class="edit-fg"><label>金額（円）</label><input type="number" id="edit-amount-${r.id}" value="${r.amount}" step="1" min="0"></div>
+    <div class="edit-fg"><label>日付</label><input type="date" id="edit-date-${r.id}" value="${r.date}"></div>
+    <div class="edit-fg"><label>メモ</label><input type="text" id="edit-memo-${r.id}" value="${r.memo||''}"></div>
+  </div>
+  <div class="detail-btn-row">
+    <button class="detail-btn detail-btn-save" onclick="saveEdit(${r.id})">保存する</button>
+    <button class="detail-btn detail-btn-del" onclick="deleteRecord(${r.id})">削除</button>
+  </div>`;
+}
+function expenseEditHTML(r){
+  const cO=CATS.map(c=>`<option value="${c.name}" ${r.cat===c.name?'selected':''}>${c.ico} ${c.name}</option>`).join('');
+  const pp=PAY_METHODS.map(p=>`<button class="edit-pay-pill${r.payMethod===p.key?' on':''}" data-key="${p.key}" onclick="editPaySelect(${r.id},'${p.key}')">${p.label}</button>`).join('');
+  const imgH=r.image?`<img class="detail-img" src="${r.image}" alt="レシート" onclick="openModalById(${r.id})">`:`<div style="font-size:12px;color:var(--muted);margin-bottom:10px;">📎 画像なし</div>`;
+  return `${imgH}<div class="edit-grid">
+    <div class="edit-fg full"><label>カテゴリ</label><select id="edit-cat-${r.id}">${cO}</select></div>
+    <div class="edit-fg full"><label>店名・内容</label><input type="text" id="edit-name-${r.id}" value="${r.name}"></div>
+    <div class="edit-fg"><label>金額（円）</label><input type="number" id="edit-amount-${r.id}" value="${r.amount}" step="1" min="0"></div>
+    <div class="edit-fg"><label>日付</label><input type="date" id="edit-date-${r.id}" value="${r.date}"></div>
+    <div class="edit-fg full"><label>支払い方法</label><div class="edit-pay-pills" id="edit-pay-${r.id}">${pp}</div></div>
+  </div>
+  <div class="detail-btn-row">
+    <button class="detail-btn detail-btn-save" onclick="saveEdit(${r.id})">保存する</button>
+    <button class="detail-btn detail-btn-del" onclick="deleteRecord(${r.id})">削除</button>
+  </div>`;
+}
+function editPaySelect(id,key){const r=records.find(r=>r.id===id);if(r)r._editPay=key;document.querySelectorAll(`#edit-pay-${id} .edit-pay-pill`).forEach(b=>b.classList.toggle('on',b.dataset.key===key));}
+function toggleItem(id){openItemId=openItemId===id?null:id;renderList();if(openItemId)setTimeout(()=>{const el=document.getElementById('item-'+openItemId);if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'});},100);}
+async function saveEdit(id){
+  const r=records.find(r=>r.id===id);if(!r)return;
+  if(r.type==='deposit'){r.person=document.getElementById(`edit-person-${id}`).value;r.amount=parseInt(document.getElementById(`edit-amount-${id}`).value)||r.amount;r.date=document.getElementById(`edit-date-${id}`).value||r.date;r.memo=document.getElementById(`edit-memo-${id}`).value;}
+  else{r.cat=document.getElementById(`edit-cat-${id}`).value;r.name=document.getElementById(`edit-name-${id}`).value.trim()||r.name;r.amount=parseInt(document.getElementById(`edit-amount-${id}`).value)||r.amount;r.date=document.getElementById(`edit-date-${id}`).value||r.date;if(r._editPay){r.payMethod=r._editPay;delete r._editPay;}}
+  await saveRecords();openItemId=null;updateHeaderBalance();renderList();toast('編集を保存しました');
+}
+async function deleteRecord(id){
+  if(!confirm('この記録を削除しますか？'))return;
+  records=records.filter(r=>r.id!==id);await saveRecords();openItemId=null;updateHeaderBalance();renderList();
+}
+function openModalDirect(){if(!pendingImg)return;document.getElementById('modal-img').src=pendingImg;document.getElementById('modal-ov').classList.add('open');}
+function openModalById(id){const r=records.find(r=>r.id===id);if(!r||!r.image)return;document.getElementById('modal-img').src=r.image;document.getElementById('modal-ov').classList.add('open');}
+function closeModal(){document.getElementById('modal-ov').classList.remove('open');}
+function renderChart(){
+  const month=document.getElementById('chart-month')?.value||thisMonth();
+  const list=records.filter(r=>monthOf(r.date)===month);
+  const income=list.filter(r=>r.type==='deposit').reduce((s,r)=>s+r.amount,0);
+  const expense=list.filter(r=>r.type==='expense').reduce((s,r)=>s+r.amount,0);
+  const kI=list.filter(r=>r.type==='deposit'&&r.person==='keigo').reduce((s,r)=>s+r.amount,0);
+  const aI=list.filter(r=>r.type==='deposit'&&r.person==='akane').reduce((s,r)=>s+r.amount,0);
+  const expenses=list.filter(r=>r.type==='expense');
+  document.getElementById('bc-month').textContent=month.replace('-','年')+'月';
+  document.getElementById('bc-balance').textContent=fmt(income-expense);
+  document.getElementById('bc-income').textContent=fmt(income);
+  document.getElementById('bc-expense').textContent=fmt(expense);
+  document.getElementById('dep-k-val').textContent=fmt(kI);
+  document.getElementById('dep-a-val').textContent=fmt(aI);
+  document.getElementById('s-cnt').textContent=expenses.length+'件';
+  document.getElementById('s-avg').textContent=expenses.length?fmt(Math.round(expense/expenses.length)):'¥0';
+  document.getElementById('pb-credit').textContent=fmt(expenses.filter(r=>r.payMethod==='credit').reduce((s,r)=>s+r.amount,0));
+  document.getElementById('pb-debit').textContent=fmt(expenses.filter(r=>r.payMethod==='debit').reduce((s,r)=>s+r.amount,0));
+  document.getElementById('pb-cash').textContent=fmt(expenses.filter(r=>r.payMethod==='cash').reduce((s,r)=>s+r.amount,0));
+  const cats={};expenses.forEach(r=>cats[r.cat]=(cats[r.cat]||0)+r.amount);
+  const sorted=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const pw=document.getElementById('pie-wrap');
+  if(!sorted.length){pw.innerHTML=`<div class="empty"><div class="empty-ico">🌿</div>この月の支出はありません</div>`;return;}
+  pw.innerHTML=`<div class="pie-canvas-wrap"><canvas id="pieChart" width="220" height="220"></canvas></div><div class="pie-legend" id="pie-legend"></div>`;
+  const canvas=document.getElementById('pieChart'),ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1;canvas.width=220*dpr;canvas.height=220*dpr;canvas.style.width='220px';canvas.style.height='220px';ctx.scale(dpr,dpr);
+  const cx=110,cy=110,r=90,ir=54;
+  const total=sorted.reduce((s,[,v])=>s+v,0);let start=-Math.PI/2;
+  sorted.forEach(([cat,amt])=>{
+    const c=catInfo(cat),slice=(amt/total)*Math.PI*2;
+    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,start+slice);ctx.closePath();
+    ctx.fillStyle=c.color;ctx.fill();ctx.strokeStyle='#F8F4EE';ctx.lineWidth=2.5;ctx.stroke();
+    start+=slice;
+  });
+  ctx.beginPath();ctx.arc(cx,cy,ir,0,Math.PI*2);
+  const grd=ctx.createRadialGradient(cx,cy,0,cx,cy,ir);
+  grd.addColorStop(0,'#F8F4EE');grd.addColorStop(1,'#F2EDE4');
+  ctx.fillStyle=grd;ctx.fill();
+  ctx.fillStyle='var(--muted)';ctx.font=`400 11px 'Noto Sans JP',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('合計',cx,cy-10);
+  ctx.font=`600 14px 'Cormorant Garamond',serif`;ctx.fillStyle='#4A6050';ctx.fillText(fmt(total),cx,cy+9);
+  document.getElementById('pie-legend').innerHTML=sorted.map(([cat,amt])=>{
+    const c=catInfo(cat),pct=Math.round(amt/total*100);
+    return `<div class="pie-legend-item"><div class="pie-dot" style="background:${c.color};"></div><div class="pie-legend-cat">${c.ico} ${cat}</div><div class="pie-legend-amt">${fmt(amt)}</div><div class="pie-legend-pct">${pct}%</div></div>`;
+  }).join('');
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}
+init();
+</script>
+</body>
+</html>
