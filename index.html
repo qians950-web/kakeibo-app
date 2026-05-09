@@ -907,5 +907,38 @@ function renderChart(){
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}
 init();
 </script>
+  <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCEOFE84CngRIPM4tRgFCXZXuyKULnsecc",
+  authDomain: "kakeibo-8e530.firebaseapp.com",
+  projectId: "kakeibo-8e530",
+  storageBucket: "kakeibo-8e530.firebasestorage.app",
+  messagingSenderId: "380091455702",
+  appId: "1:380091455702:web:1baf50a6f61a1dea555177"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.saveToCloud = async function(data) {
+  await addDoc(collection(db, "kakeibo"), data);
+  console.log("保存できた！");
+};
+
+window.loadFromCloud = async function() {
+  const querySnapshot = await getDocs(collection(db, "kakeibo"));
+
+  return querySnapshot.docs.map(doc => doc.data());
+};
+</script>
 </body>
 </html>
